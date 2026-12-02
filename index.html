@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El universo invisible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-learning: a planetarium exhibit you can touch, warm and curious, for anyone
+   IDEA the guide of a science-museum night exhibit: each hall has a hands-on station and labelled teaching resources
+   PICTURE 100 cells of the cosmic recipe; then a spinning galaxy, a rising raisin loaf and a particle collider
+   COLOUR night sky ground; star yellow = ordinary matter, teal = dark matter, pink = dark energy, lime = antimatter
+   TYPE Unbounded display + Atkinson Hyperlegible text (made to be read by anyone)
+   LAYOUT title across the top, recipe grid full width; each hall: simulator beside the explanation, then resource cards; phone stacks title, picture, controls */
+:root{color-scheme:dark;--bg:#0a0d1c;--bg2:#121730;--bg3:#1a2042;--ink:#eef0fb;--mute:#aeb3d1;--line:#2b3159;--ord:#ffcf5a;--dm:#4fd8e0;--de:#ff6b9a;--am:#b5f25c}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5.4vw,58px);font-weight:700}
+h2{font-size:clamp(28px,4vw,44px);font-weight:700}
+h3{font-size:19px;font-weight:500;letter-spacing:-.01em}
+p{margin:0 0 .8em}
+a{color:var(--dm)}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:clamp(18px,2vw,21px);color:var(--mute);max-width:62ch;margin-top:14px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px 18px;align-items:center;padding:10px max(5vw,16px);overflow-x:auto;white-space:nowrap}
+nav b{font-family:Unbounded,sans-serif;font-size:15px;margin-right:8px}
+nav a{color:var(--mute);text-decoration:none;font-size:15px;padding:8px 2px;flex:none}
+nav a:hover,nav a:focus-visible{color:var(--ink)}
+.sky{background:radial-gradient(ellipse at 80% 0%,#1d2557 0%,transparent 55%),radial-gradient(ellipse at 0% 100%,#14243f 0%,transparent 50%),var(--bg)}
+.recipe{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:clamp(4px,.7vw,9px);margin:34px 0 22px}
+.cell{aspect-ratio:1;border-radius:50%;transition:opacity .3s,transform .3s}
+.cell.ord{background:radial-gradient(circle at 35% 35%,#fff6d6,var(--ord) 55%,#c98d10);box-shadow:0 0 14px #ffcf5a88}
+.cell.dm{border:2px dashed var(--dm);opacity:.85}
+.cell.de{background:var(--de);border-radius:30%;opacity:.55;transform:scale(.62)}
+.recipe.f-ord .cell:not(.ord),.recipe.f-dm .cell:not(.dm),.recipe.f-de .cell:not(.de){opacity:.12}
+.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lg{display:flex;gap:14px;align-items:center;text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.lg:hover{border-color:var(--mute)}
+.lg[aria-pressed=true]{border-color:currentColor;background:var(--bg3)}
+.lg strong{font-family:Unbounded,sans-serif;font-size:clamp(26px,3.4vw,38px);line-height:1;white-space:nowrap}
+.lg span{font-size:15px;color:var(--ink)}
+.lg.o strong{color:var(--ord)}.lg.d strong{color:var(--dm)}.lg.e strong{color:var(--de)}
+.detail{margin-top:16px;min-height:3.2em;color:var(--mute);max-width:80ch}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap;margin:0 6px 10px 0}
+.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.tag[data-k=analogia]{color:var(--ord)}
+.tag[data-k=ejemplo]{color:var(--dm)}
+.tag[data-k=simulador]{color:var(--de)}
+.tag[data-k=juego]{color:var(--am)}
+.tag[data-k=dato]{color:#c9cdf0}
+.tag[data-k=pensar]{color:#ffa65c}
+.guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:24px}
+.gitem{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.gitem p{margin:6px 0 0;font-size:15.5px;color:var(--mute)}
+.gitem .n{float:right;font-family:Unbounded,sans-serif;font-size:22px}
+.hall{border-top:1px solid var(--line)}
+.hall h2 .dot{display:inline-block;width:.55em;height:.55em;border-radius:50%;margin-right:.3em;vertical-align:.08em}
+.split{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:28px;align-items:start}
+.station{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:14px;position:relative}
+.fig{position:relative;min-height:340px;border-radius:12px;overflow:hidden;background:#070915}
+.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.fig.short{min-height:200px;background:transparent}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.btn{font:700 15px/1 "Atkinson Hyperlegible",sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg3);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--mute)}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.go{background:var(--am);color:#10200a;border-color:var(--am)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--ord);outline-offset:2px}
+.status{margin:12px 2px 2px;font-size:15.5px;color:var(--mute);min-height:3em}
+.status b{color:var(--ink)}
+.box{border-left:4px solid var(--ord);background:var(--bg2);padding:14px 18px;border-radius:0 14px 14px 0;margin:16px 0}
+.box.dm{border-color:var(--dm)}.box.de{border-color:var(--de)}.box.am{border-color:var(--am)}
+.box p:last-child{margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:28px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{margin-bottom:8px}
+.card p{font-size:15.5px;color:var(--mute)}
+.card p:last-child{margin:0}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.read div{background:var(--bg3);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--mute)}
+.read b{display:block;font-family:Unbounded,sans-serif;font-size:clamp(16px,2vw,20px);color:var(--ink);white-space:nowrap;margin-top:2px}
+input[type=range]{width:100%;accent-color:var(--de);height:44px}
+#am-mass{accent-color:var(--am)}
+label{font-size:15px;color:var(--mute)}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:20px;align-items:center}
+.big{font-family:Unbounded,sans-serif;font-size:clamp(24px,3.4vw,36px);color:var(--am);line-height:1.1}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-top:24px;font-size:16px}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}
+th{font-family:Unbounded,sans-serif;font-weight:500;font-size:15px}
+td:first-child{color:var(--mute);font-weight:700;white-space:nowrap}
+.quiz{max-width:760px;margin:26px auto 0;background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,32px)}
+.qhead{display:flex;justify-content:space-between;gap:12px;color:var(--mute);font-size:15px;flex-wrap:wrap}
+.meter{height:8px;background:var(--bg3);border-radius:8px;margin:10px 0 22px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--am);transition:width .3s}
+#q-text{font-family:Unbounded,sans-serif;font-size:clamp(20px,2.6vw,26px);line-height:1.25;margin-bottom:20px;font-weight:500}
+.qbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qbtns .btn{min-height:56px;font-size:17px}
+.qbtns .btn.ok{background:var(--am);color:#10200a;border-color:var(--am)}
+.qbtns .btn.no{background:var(--de);color:#2a0a14;border-color:var(--de)}
+#q-fb{margin-top:18px;min-height:4em;color:var(--mute)}
+#q-fb b{color:var(--ink)}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:26px 0 0}
+dl div{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+dt{font-weight:700;margin-bottom:4px}
+dd{margin:0;color:var(--mute);font-size:15.5px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:15px}
+footer ul{padding-left:1.1em;margin:8px 0 18px}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}.calc{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.recipe{grid-template-columns:repeat(10,minmax(0,1fr))}.legend{grid-template-columns:minmax(0,1fr)}.read{grid-template-columns:minmax(0,1fr)}.fig{min-height:300px}table{font-size:14px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;border:0;padding:3px 0;white-space:normal}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:700}.stack td:first-child{font-family:Unbounded,sans-serif;color:var(--ink);font-size:16px;display:block}.stack td:first-child::before{content:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cell,.meter i{transition:none}}
+</style>
+</head>
+<body>
+<nav aria-label="Secciones"><div class="wrap">
+<b>Lo invisible</b>
+<a href="#receta">La receta</a>
+<a href="#materia-oscura">Materia oscura</a>
+<a href="#energia-oscura">Energía oscura</a>
+<a href="#antimateria">Antimateria</a>
+<a href="#comparar">Comparar</a>
+<a href="#juego">Juego</a>
+<a href="#glosario">Glosario</a>
+</div></nav>
+
+<header class="band sky" id="receta"><div class="wrap">
+<h1>El 95 % del universo es invisible</h1>
+<p class="lead">Todo lo que ves (tú, la Tierra, el Sol, todas las estrellas) es apenas una pizca de la receta del cosmos. Esta página es un recorrido para entender, sin fórmulas difíciles, qué es lo demás y por qué los científicos saben que existe aunque no lo puedan ver.</p>
+<span class="tag" data-k="dato">Dato real</span><span class="tag" data-k="simulador">Interactivo</span>
+<div class="recipe" id="recipe" role="img" aria-label="100 círculos: 5 de materia normal, 27 de materia oscura y 68 de energía oscura"></div>
+<div class="legend">
+<button class="lg o" data-f="ord" aria-pressed="false"><strong>5 %</strong><span>Materia normal: átomos, todo lo que conocemos</span></button>
+<button class="lg d" data-f="dm" aria-pressed="false"><strong>27 %</strong><span>Materia oscura: pesa, pero no brilla</span></button>
+<button class="lg e" data-f="de" aria-pressed="false"><strong>68 %</strong><span>Energía oscura: estira el universo</span></button>
+</div>
+<p class="detail" id="detail" aria-live="polite">Cada círculo es un 1 % del contenido del universo. Toca un color para saber qué es. (Valores del satélite Planck de la ESA, redondeados.)</p>
+</div></header>
+
+<section class="band"><div class="wrap">
+<h2>Cómo usar esta página</h2>
+<p class="lead">Cada tema trae recursos didácticos marcados con una etiqueta de color, para que sepas qué tipo de ayuda estás leyendo.</p>
+<div class="guide" id="guide"></div>
+</div></section>
+
+<!-- MATERIA OSCURA -->
+<section class="band hall" id="materia-oscura"><div class="wrap">
+<h2><span class="dot" style="background:var(--dm)"></span>Materia oscura</h2>
+<p class="lead">Es una materia que <b>tiene masa y atrae con su gravedad</b>, pero no emite, no refleja ni absorbe luz. No es que esté "a oscuras": es que la luz la atraviesa como si no estuviera.</p>
+<div class="split">
+<div class="station">
+<span class="tag" data-k="simulador">Simulador</span>
+<div class="fig"><canvas id="gal" aria-label="Galaxia espiral girando"></canvas></div>
+<div class="controls">
+<button class="btn" id="halo-on" aria-pressed="true">Con materia oscura</button>
+<button class="btn" id="halo-off" aria-pressed="false">Sin materia oscura</button>
+</div>
+<p class="status" id="gal-status"></p>
+</div>
+<div>
+<h3>El misterio de las galaxias que giran demasiado rápido</h3>
+<p>Las estrellas de una galaxia giran alrededor de su centro. Si solo existiera la materia que vemos, las estrellas de las orillas deberían ir más despacio, como los planetas lejanos del Sol. Pero en la década de 1970 la astrónoma <b>Vera Rubin</b> midió que van igual de rápido que las de adentro. A esa velocidad, deberían salir disparadas. Algo invisible las sujeta.</p>
+<div class="box dm"><span class="tag" data-k="analogia">Analogía</span>
+<p><b>El carrusel.</b> En un carrusel que gira muy rápido, si te sueltas, sales volando. Las estrellas de afuera giran tan rápido que necesitan "agarrarse" de algo. Ese algo es una enorme nube invisible (un halo) de materia oscura que envuelve la galaxia y la mantiene unida con su gravedad.</p></div>
+<span class="tag" data-k="simulador">Gráfica</span>
+<div class="fig short"><svg id="curve" aria-label="Velocidad de las estrellas según su distancia al centro"></svg></div>
+</div>
+</div>
+<div class="cards">
+<div class="card"><span class="tag" data-k="analogia">Analogía</span><h3>Como el viento</h3><p>Nadie ha visto el viento, pero sabemos que existe porque mueve las hojas de los árboles. Con la materia oscura pasa igual: no la vemos, pero vemos cómo mueve estrellas y galaxias.</p></div>
+<div class="card"><span class="tag" data-k="ejemplo">Ejemplo</span><h3>Lentes en el espacio</h3><p>Mira una luz a través del fondo de un vaso: se ve torcida. La masa también tuerce la luz. Al medir cuánto se deforma la imagen de galaxias lejanas, se calcula cuánta masa hay en medio, y lo visible no alcanza para explicarlo.</p></div>
+<div class="card"><span class="tag" data-k="dato">Dato real</span><h3>Una pista de 1933</h3><p>Fritz Zwicky notó que las galaxias del cúmulo de Coma se movían demasiado rápido y habló de "materia oscura". En 2006, el choque de dos cúmulos (el Cúmulo Bala) mostró la masa y el gas separados: la prueba más visual hasta hoy.</p></div>
+<div class="card"><span class="tag" data-k="pensar">Para pensar</span><h3>¿De qué está hecha?</h3><p>Nadie lo sabe todavía. Lo más probable es que sea un tipo de partícula desconocida (se proponen WIMPs, axiones y otras). Si es así, ahora mismo te estarían atravesando sin que lo notes. Hay detectores bajo tierra esperando atrapar una.</p></div>
+</div>
+</div></section>
+
+<!-- ENERGÍA OSCURA -->
+<section class="band hall" id="energia-oscura"><div class="wrap">
+<h2><span class="dot" style="background:var(--de)"></span>Energía oscura</h2>
+<p class="lead">Es el nombre que le damos a <b>lo que hace que el universo se expanda cada vez más rápido</b>. No es materia y no tiene nada que ver con la materia oscura: solo comparten el apellido "oscura", que aquí significa "no sabemos qué es".</p>
+<div class="split">
+<div class="station">
+<span class="tag" data-k="simulador">Simulador</span><span class="tag" data-k="analogia">Analogía</span>
+<div class="fig"><canvas id="bread" aria-label="Pan de pasas que crece: las pasas son galaxias"></canvas></div>
+<label for="t-slider">Tiempo desde el Big Bang</label>
+<input type="range" id="t-slider" min="0.3" max="20" step="0.1" value="13.8">
+<div class="controls">
+<button class="btn" id="de-on" aria-pressed="true">Con energía oscura</button>
+<button class="btn" id="de-off" aria-pressed="false">Sin energía oscura</button>
+<button class="btn go" id="t-play">Reproducir</button>
+</div>
+<div class="read">
+<div>Tiempo<b id="r-t"></b></div>
+<div>Tamaño frente a hoy<b id="r-a"></b></div>
+<div>La expansión<b id="r-s"></b></div>
+</div>
+</div>
+<div>
+<h3>Un pan de pasas del tamaño del cosmos</h3>
+<div class="box de"><span class="tag" data-k="analogia">Analogía</span>
+<p><b>El pan de pasas en el horno.</b> Cuando la masa crece, todas las pasas se alejan unas de otras, aunque ninguna se mueve por sí misma: lo que crece es la masa. Las pasas son las galaxias y la masa es el espacio. La energía oscura es como una levadura extraña que hace que el pan crezca <b>cada vez más rápido</b>.</p></div>
+<p>Mueve el tiempo en el simulador. Con energía oscura, hace unos 6.000 millones de años la expansión dejó de frenar y empezó a acelerar. Sin ella, la gravedad iría frenando el crecimiento.</p>
+<span class="tag" data-k="simulador">Gráfica</span>
+<div class="fig short"><svg id="acurve" aria-label="Tamaño del universo a lo largo del tiempo, con y sin energía oscura"></svg></div>
+<p style="font-size:14px;color:var(--mute)">Curvas calculadas con valores aproximados del modelo cosmológico estándar. La versión "sin energía oscura" es solo para comparar.</p>
+</div>
+</div>
+<div class="cards">
+<div class="card"><span class="tag" data-k="analogia">Analogía</span><h3>La pelota que se acelera</h3><p>Si lanzas una pelota hacia arriba, frena y cae. Imagina que, a mitad de camino, empieza a subir cada vez más rápido. Así de raro fue descubrir que el universo acelera, cuando todos esperaban que frenara.</p></div>
+<div class="card"><span class="tag" data-k="dato">Dato real</span><h3>Bombillas cósmicas</h3><p>En 1998 dos equipos midieron supernovas tipo Ia, explosiones que brillan casi siempre lo mismo (como bombillas de potencia conocida: cuanto más débil se ve, más lejos está). Estaban más lejos de lo esperado. El hallazgo ganó el Nobel de Física de 2011.</p></div>
+<div class="card"><span class="tag" data-k="dato">Dato real</span><h3>¿Y si está cambiando?</h3><p>En 2024 y 2025, el mapa 3D de galaxias del instrumento DESI dio pistas de que la energía oscura podría estar debilitándose con el tiempo. Aún no es un descubrimiento confirmado, pero podría cambiar lo que sabemos del futuro del universo.</p></div>
+<div class="card"><span class="tag" data-k="pensar">Para pensar</span><h3>Tu casa no se estira</h3><p>La energía oscura es muy débil a escalas pequeñas: dentro de tu casa, del sistema solar o de una galaxia, la gravedad gana. Solo se nota en las distancias gigantes entre grupos de galaxias.</p></div>
+</div>
+</div></section>
+
+<!-- ANTIMATERIA -->
+<section class="band hall" id="antimateria"><div class="wrap">
+<h2><span class="dot" style="background:var(--am)"></span>Antimateria</h2>
+<p class="lead">Cada partícula tiene una <b>gemela opuesta</b>: igual masa, pero carga eléctrica contraria. El electrón (−) tiene al positrón (+); el protón (+) tiene al antiprotón (−). Cuando una partícula y su antipartícula se tocan, <b>se aniquilan</b>: desaparecen y toda su masa se convierte en energía.</p>
+<div class="split">
+<div class="station">
+<span class="tag" data-k="simulador">Simulador</span>
+<div class="fig"><canvas id="coll" aria-label="Choque entre una partícula y su antipartícula"></canvas></div>
+<div class="controls">
+<button class="btn" id="p-e" aria-pressed="true">Electrón + positrón</button>
+<button class="btn" id="p-p" aria-pressed="false">Protón + antiprotón</button>
+<button class="btn go" id="smash">¡Chocar!</button>
+</div>
+<p class="status" id="coll-status"></p>
+</div>
+<div>
+<h3>Gemelos que se borran al tocarse</h3>
+<div class="box am"><span class="tag" data-k="analogia">Analogía</span>
+<p><b>El hoyo y el montón de arena.</b> Si cavas un hoyo en la playa, se forma un montón de arena al lado. Si echas el montón dentro del hoyo, queda todo plano: los dos "se aniquilan". La partícula y su antipartícula son como el montón y el hoyo, y lo que queda al juntarlas es energía.</p></div>
+<p>La antimateria no es ciencia ficción. Paul Dirac la predijo en 1928 con sus ecuaciones y Carl Anderson encontró el primer positrón en 1932. Hoy se fabrica en el CERN, el laboratorio de partículas más grande del mundo.</p>
+<span class="tag" data-k="juego">Calculadora</span>
+<div class="calc">
+<div>
+<label for="am-mass">Cantidad de antimateria: <b id="m-lab" style="color:var(--ink)"></b></label>
+<input type="range" id="am-mass" min="-9" max="0" step="1" value="-6">
+</div>
+<div><div class="big" id="m-e"></div><p class="status" id="m-eq" style="margin:4px 0 0"></p></div>
+</div>
+</div>
+</div>
+<div class="cards">
+<div class="card"><span class="tag" data-k="ejemplo">Ejemplo cotidiano</span><h3>Antimateria en el hospital</h3><p>La tomografía PET usa un azúcar especial que suelta positrones dentro del cuerpo. Cada positrón choca con un electrón y salen dos rayos gamma en direcciones opuestas. Las cámaras los detectan y así se ve qué zonas consumen más azúcar, como algunos tumores.</p></div>
+<div class="card"><span class="tag" data-k="ejemplo">Ejemplo cotidiano</span><h3>Un banano con antimateria</h3><p>El potasio de un banano incluye un poco de potasio-40, que es radiactivo. Muy de vez en cuando (más o menos una vez cada hora y cuarto) uno de sus átomos suelta un positrón. Es totalmente inofensivo.</p></div>
+<div class="card"><span class="tag" data-k="dato">Dato real</span><h3>Antimateria de paseo</h3><p>En 2023 el experimento ALPHA del CERN comprobó que la antimateria cae hacia abajo, como todo. En marzo de 2026 el experimento BASE subió una trampa con antiprotones a un camión y la paseó por el CERN, sin perderlos.</p></div>
+<div class="card"><span class="tag" data-k="pensar">Para pensar</span><h3>¿Por qué existimos?</h3><p>El Big Bang debió crear igual cantidad de materia y antimateria, que se habrían borrado entre sí. Pero por cada mil millones de pares sobró, más o menos, una partícula de materia. De esa sobra estamos hechos. Nadie sabe aún por qué pasó.</p></div>
+<div class="card"><span class="tag" data-k="pensar">Para pensar</span><h3>¿Sirve como combustible?</h3><p>No por ahora. Fabricarla gasta muchísima más energía de la que devuelve, se produce en cantidades diminutas y hay que guardarla flotando en campos magnéticos para que no toque nada.</p></div>
+</div>
+</div></section>
+
+<!-- COMPARAR -->
+<section class="band hall" id="comparar"><div class="wrap">
+<h2>Los tres, lado a lado</h2>
+<p class="lead">Tienen nombres parecidos, pero son cosas muy distintas. Esta tabla sirve para no confundirlas.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th></th><th style="color:var(--dm)">Materia oscura</th><th style="color:var(--de)">Energía oscura</th><th style="color:var(--am)">Antimateria</th></tr></thead>
+<tbody>
+<tr><td>Qué hace</td><td>Atrae con su gravedad y mantiene unidas a las galaxias</td><td>Hace que el universo se expanda cada vez más rápido</td><td>Se aniquila con la materia y produce energía</td></tr>
+<tr><td>¿Se puede ver?</td><td>No, la luz la atraviesa</td><td>No, solo vemos su efecto</td><td>Sí, se detecta y se fabrica en laboratorios</td></tr>
+<tr><td>Cuánto hay</td><td>Unos 27 % del universo</td><td>Unos 68 % del universo</td><td>Casi nada: muchísimo menos que la materia</td></tr>
+<tr><td>¿Sabemos qué es?</td><td>No, es un misterio</td><td>No, es el mayor misterio</td><td>Sí, la entendemos bien</td></tr>
+<tr><td>Analogía</td><td>El viento que mueve las hojas</td><td>La levadura del pan de pasas</td><td>El hoyo y el montón de arena</td></tr>
+<tr><td>Se descubrió por</td><td>Galaxias que giran demasiado rápido</td><td>Supernovas más lejanas de lo esperado</td><td>Ecuaciones de Dirac y rayos cósmicos</td></tr>
+</tbody></table></div>
+</div></section>
+
+<!-- JUEGO -->
+<section class="band hall sky" id="juego"><div class="wrap">
+<h2>¿Mito o verdad?</h2>
+<p class="lead">Pon a prueba lo que aprendiste. Ocho afirmaciones: decide si son verdaderas o falsas.</p>
+<span class="tag" data-k="juego">Juego</span>
+<div class="quiz">
+<div class="qhead"><span id="q-num"></span><span id="q-score"></span></div>
+<div class="meter"><i id="q-bar"></i></div>
+<p id="q-text"></p>
+<div class="qbtns"><button class="btn" id="q-v">Verdad</button><button class="btn" id="q-f">Mito</button></div>
+<p id="q-fb" aria-live="polite"></p>
+<div class="controls"><button class="btn go" id="q-next" hidden>Siguiente</button></div>
+</div>
+</div></section>
+
+<!-- GLOSARIO -->
+<section class="band hall" id="glosario"><div class="wrap">
+<h2>Glosario de bolsillo</h2>
+<dl>
+<div><dt>Gravedad</dt><dd>La fuerza con la que todo lo que tiene masa atrae a lo demás. Te mantiene en el suelo y a la Luna girando alrededor de la Tierra.</dd></div>
+<div><dt>Galaxia</dt><dd>Un enorme grupo de miles de millones de estrellas, gas y polvo que giran juntos. La nuestra es la Vía Láctea.</dd></div>
+<div><dt>Partícula</dt><dd>Las piezas más pequeñas de la materia, como el electrón o el protón. Los átomos están hechos de ellas.</dd></div>
+<div><dt>Aniquilación</dt><dd>Lo que pasa cuando una partícula se encuentra con su antipartícula: ambas desaparecen y su masa se convierte en energía (E = mc²).</dd></div>
+<div><dt>Rayo gamma</dt><dd>Luz con muchísima energía, invisible para nuestros ojos. Es lo que sale cuando un electrón y un positrón se aniquilan.</dd></div>
+<div><dt>Big Bang</dt><dd>El estado muy caliente y denso del que surgió el universo, hace unos 13.800 millones de años, y que desde entonces se expande.</dd></div>
+</dl>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p><b style="color:var(--ink)">Fuentes y lecturas</b></p>
+<ul>
+<li>Colaboración Planck (ESA), resultados cosmológicos de 2018: proporciones del universo.</li>
+<li><a href="https://news.fnal.gov/2025/03/new-des">Fermilab: nuevos resultados de DESI sobre la energía oscura (2025)</a></li>
+<li><a href="https://home.cern/news/base-experiment-cern-succeeds-transporting-antimatter/">CERN: el experimento BASE transporta antimateria en camión (2026)</a></li>
+<li>Rubin, V. y Ford, W. (1970), curvas de rotación de galaxias; Riess, Perlmutter y Schmidt, Nobel de Física 2011.</li>
+</ul>
+<p>Recurso lúdico educativo para el proyecto de física de partículas. Hecho para que cualquier persona pueda explorarlo.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=(n,d=0)=>n.toLocaleString('es-CO',{maximumFractionDigits:d,minimumFractionDigits:d});
+
+/* receta */
+const rec=$('recipe');
+rec.innerHTML=Array.from({length:100},(_,i)=>`<span class="cell ${i<5?'ord':i<32?'dm':'de'}"></span>`).join('');
+const info={ord:'Materia normal (5 %): protones, neutrones y electrones. Forma estrellas, planetas, aire, agua y a ti. Es lo único que brilla o refleja luz, y aun así la mayoría está en gas disperso entre galaxias.',dm:'Materia oscura (27 %): hay unas cinco veces más que materia normal. No la vemos, pero su gravedad sostiene a las galaxias. Baja a la sección "Materia oscura" para hacerla girar.',de:'Energía oscura (68 %): no es materia, sino algo ligado al propio espacio que lo hace estirarse cada vez más rápido. Es el ingrediente más abundante y el más misterioso.'};
+const lgs=[...document.querySelectorAll('.lg')];
+lgs.forEach(b=>b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';lgs.forEach(x=>x.setAttribute('aria-pressed','false'));rec.className='recipe';if(on){b.setAttribute('aria-pressed','true');rec.classList.add('f-'+b.dataset.f);$('detail').textContent=info[b.dataset.f]}else{$('detail').textContent='Cada círculo es un 1 % del contenido del universo. Toca un color para saber qué es.'}}));
+
+/* guía de recursos */
+const kinds=[['analogia','Analogía','Compara la idea con algo de la vida diaria para que se entienda de una.'],['ejemplo','Ejemplo','Casos reales y cercanos donde aparece el tema.'],['simulador','Simulador','Gráficos que se mueven: tócalos y mira qué cambia.'],['dato','Dato real','Descubrimientos y mediciones de la ciencia, con fecha.'],['pensar','Para pensar','Preguntas abiertas que la ciencia todavía investiga.'],['juego','Juego','Retos para poner a prueba lo aprendido.']];
+$('guide').innerHTML=kinds.map(([k,n,d])=>{const c=document.querySelectorAll('.hall .tag[data-k='+k+'],header .tag[data-k='+k+']').length;return `<div class="gitem"><span class="n">${c}</span><span class="tag" data-k="${k}">${n}</span><p>${d}</p></div>`}).join('');
+
+/* visibilidad para pausar animaciones */
+const vis=new Map();
+const io=new IntersectionObserver(es=>es.forEach(e=>vis.set(e.target,e.isIntersecting)));
+function fit(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.max(1,r.width*d);cv.height=Math.max(1,r.height*d);const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x,W:r.width,H:r.height}}
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+
+/* galaxia */
+const gc=$('gal');let G=fit(gc);io.observe(gc);
+const stars=Array.from({length:320},()=>{const r0=0.06+0.94*Math.pow(rnd(),0.75),arm=rnd()<.5?0:Math.PI;return {r0,r:r0,a:arm+r0*4.2+(rnd()-.5)*0.9,s:0.6+rnd()*1.6,w:rnd()}});
+let halo=true;
+function galStatus(){$('gal-status').innerHTML=halo?'<b>Con halo de materia oscura:</b> las estrellas de afuera giran rápido y aun así se quedan en su órbita. Es lo que vemos en el cielo.':'<b>Sin materia oscura:</b> con la velocidad que medimos, la gravedad de lo visible no alcanza para sujetarlas y las estrellas de las orillas se escapan.'}
+function galStep(dt){for(const s of stars){const v=s.r<0.22?s.r/0.22:1;s.a+=0.32*v/Math.max(s.r,0.05)*dt;if(halo)s.r+=(s.r0-s.r)*Math.min(1,1.6*dt);else if(s.r0>0.3)s.r=Math.min(3,s.r+(s.r-0.24)*0.55*dt)}}
+function galDraw(){const {x,W,H}=G,R=Math.min(W,H)*0.42,cx=W/2,cy=H/2;x.fillStyle='#070915';x.fillRect(0,0,W,H);
+if(halo){const g=x.createRadialGradient(cx,cy,R*0.2,cx,cy,R*1.35);g.addColorStop(0,'rgba(79,216,224,.20)');g.addColorStop(1,'rgba(79,216,224,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,R*1.35,0,7);x.fill();x.strokeStyle='rgba(79,216,224,.5)';x.setLineDash([6,8]);x.beginPath();x.arc(cx,cy,R*1.25,0,7);x.stroke();x.setLineDash([]);x.fillStyle='#4fd8e0';x.font='700 14px "Atkinson Hyperlegible",sans-serif';x.textAlign='center';x.fillText('halo de materia oscura',cx,Math.max(16,cy-R*1.25-8))}
+const c=x.createRadialGradient(cx,cy,0,cx,cy,R*0.3);c.addColorStop(0,'rgba(255,240,200,.95)');c.addColorStop(1,'rgba(255,207,90,0)');x.fillStyle=c;x.beginPath();x.arc(cx,cy,R*0.3,0,7);x.fill();
+for(const s of stars){const px=cx+Math.cos(s.a)*s.r*R,py=cy+Math.sin(s.a)*s.r*R*0.62,al=s.r>1.15?Math.max(0,1-(s.r-1.15)/1.2):1;if(al<=0)continue;x.globalAlpha=al;x.fillStyle=s.w<.3?'#fff':s.w<.7?'#ffe6a0':'#ffcf5a';x.beginPath();x.arc(px,py,s.s,0,7);x.fill()}x.globalAlpha=1}
+function setHalo(v){halo=v;$('halo-on').setAttribute('aria-pressed',v);$('halo-off').setAttribute('aria-pressed',!v);galStatus();if(RM){for(const s of stars)s.r=v?s.r0:(s.r0>0.3?s.r0*1.9:s.r0);galDraw()}}
+$('halo-on').onclick=()=>setHalo(true);$('halo-off').onclick=()=>setHalo(false);galStatus();
+
+/* curva de rotación */
+const cs=$('curve');
+function curveDraw(){const W=cs.clientWidth,H=cs.clientHeight,sm=W<520,ml=34,mr=sm?12:16,mt=16,mb=34,iw=W-ml-mr,ih=H-mt-mb;const X=r=>ml+r*iw,Y=v=>mt+ih-v/1.15*ih;let o='',e='';for(let i=0;i<=60;i++){const r=0.02+i/60*0.98,vo=r<0.22?r/0.22:1+0.03*(r-.22),ve=r<0.22?r/0.22:Math.sqrt(0.22/r);o+=(i?'L':'M')+X(r).toFixed(1)+' '+Y(vo).toFixed(1);e+=(i?'L':'M')+X(r).toFixed(1)+' '+Y(ve).toFixed(1)}
+cs.innerHTML=`<style>text{font:14px "Atkinson Hyperlegible",sans-serif;fill:#aeb3d1;paint-order:stroke;stroke:#0a0d1c;stroke-width:4px}</style><line x1="${ml}" y1="${mt+ih}" x2="${W-mr}" y2="${mt+ih}" stroke="#2b3159"/><line x1="${ml}" y1="${mt}" x2="${ml}" y2="${mt+ih}" stroke="#2b3159"/><path d="${e}" fill="none" stroke="#ffcf5a" stroke-width="3" stroke-dasharray="7 6"/><path d="${o}" fill="none" stroke="#4fd8e0" stroke-width="4"/><text x="${W-mr}" y="${Y(1.03)-10}" text-anchor="end" style="fill:#4fd8e0;font-weight:700">Lo que medimos</text><text x="${W-mr}" y="${Y(Math.sqrt(.22))+22}" text-anchor="end" style="fill:#ffcf5a;font-weight:700">${sm?'Solo con lo visible':'Lo esperado con solo lo visible'}</text><text x="${ml}" y="${H-8}">${sm?'Distancia al centro →':'Distancia al centro de la galaxia →'}</text><text x="${ml-8}" y="${mt+ih/2}" text-anchor="middle" transform="rotate(-90 ${ml-18} ${mt+ih/2})">Velocidad</text>`}
+const roC=new ResizeObserver(curveDraw);roC.observe(cs);
+
+/* energía oscura: tamaño del universo a(t) */
+const H0=14.45,Om=0.31,OL=0.69;
+const aDE=t=>Math.cbrt(Om/OL)*Math.pow(Math.sinh(1.5*Math.sqrt(OL)*t/H0),2/3);
+const aM=t=>Math.cbrt(Om)*Math.pow(1.5*t/H0,2/3);
+const tAcc=7.6;let deOn=true,tNow=13.8,playing=false;
+const bc=$('bread');let B=fit(bc);
+const rais=Array.from({length:46},()=>{const ang=rnd()*6.283,rr=Math.sqrt(rnd())*0.88;return {x:Math.cos(ang)*rr,y:Math.sin(ang)*rr*0.7}});
+function a(t){return deOn?aDE(t):aM(t)}
+function breadDraw(){const {x,W,H}=B,cx=W/2,cy=H/2+10,k=a(tNow)/1.55,RX=Math.max(8,W*0.46*k),RY=Math.max(6,H*0.40*k);x.fillStyle='#070915';x.fillRect(0,0,W,H);
+seed=99;for(let i=0;i<70;i++){x.fillStyle='rgba(238,240,251,'+(0.15+rnd()*0.4)+')';x.fillRect(rnd()*W,rnd()*H,1.4,1.4)}
+x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(cx,cy+RY*0.92,RX*0.9,RY*0.18,0,0,7);x.fill();
+const g=x.createLinearGradient(0,cy-RY,0,cy+RY);g.addColorStop(0,'#f0b56a');g.addColorStop(1,'#a8682c');x.fillStyle=g;x.beginPath();x.ellipse(cx,cy,RX,RY,0,0,7);x.fill();
+x.fillStyle='rgba(255,236,190,.35)';x.beginPath();x.ellipse(cx-RX*0.15,cy-RY*0.45,RX*0.55,RY*0.22,-0.15,0,7);x.fill();
+const rs=Math.max(1.5,Math.min(7,RX*0.045));rais.forEach((p,i)=>{const px=cx+p.x*RX,py=cy+p.y*RY;x.fillStyle=i<2?'#ff6b9a':'#4a1f2e';x.beginPath();x.arc(px,py,i<2?rs*1.25:rs,0,7);x.fill()});
+const A=rais[0],Bp=rais[1],ax=cx+A.x*RX,ay=cy+A.y*RY,bx=cx+Bp.x*RX,by=cy+Bp.y*RY;x.strokeStyle='#ff6b9a';x.setLineDash([4,5]);x.lineWidth=2;x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.stroke();x.setLineDash([]);x.lineWidth=1;
+x.font='700 14px "Atkinson Hyperlegible",sans-serif';x.fillStyle='#eef0fb';x.textAlign='left';x.fillText('Las pasas son galaxias; la masa es el espacio',12,22)}
+function acurveDraw(){const s=$('acurve'),W=s.clientWidth,H=s.clientHeight,ml=12,mr=12,mt=14,mb=30,iw=W-ml-mr,ih=H-mt-mb,X=t=>ml+t/20*iw,Y=v=>mt+ih-v/1.6*ih;let p1='',p2='';for(let i=0;i<=80;i++){const t=0.05+i/80*19.95;p1+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(aDE(t)).toFixed(1);p2+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(aM(t)).toFixed(1)}
+const sm=W<520;s.innerHTML=`<style>text{font:14px "Atkinson Hyperlegible",sans-serif;fill:#aeb3d1;paint-order:stroke;stroke:#0a0d1c;stroke-width:4px}</style><line x1="${ml}" y1="${mt+ih}" x2="${W-mr}" y2="${mt+ih}" stroke="#2b3159"/><line x1="${X(13.8)}" y1="${mt}" x2="${X(13.8)}" y2="${mt+ih}" stroke="#aeb3d1" stroke-dasharray="3 4"/><text x="${X(13.8)-6}" y="${mt+ih-8}" text-anchor="end">hoy</text><path d="${p2}" fill="none" stroke="#aeb3d1" stroke-width="${deOn?2:4}" opacity="${deOn?.6:1}"/><path d="${p1}" fill="none" stroke="#ff6b9a" stroke-width="${deOn?4:2}" opacity="${deOn?1:.6}"/><circle cx="${X(tNow)}" cy="${Y(a(tNow))}" r="7" fill="${deOn?'#ff6b9a':'#eef0fb'}" stroke="#0a0d1c" stroke-width="2"/><text x="${W-mr}" y="${Y(aDE(20))-10}" text-anchor="end" style="fill:#ff6b9a;font-weight:700">${sm?'Con':'Con energía oscura'}</text><text x="${W-mr}" y="${Y(aM(20))+22}" text-anchor="end" style="font-weight:700">${sm?'Sin':'Sin energía oscura'}</text><text x="${ml}" y="${H-8}">Big Bang</text><text x="${W-mr}" y="${H-8}" text-anchor="end">20.000 millones de años →</text>`}
+function deUpdate(){$('t-slider').value=tNow;$('r-t').textContent=fmt(tNow*1000)+' M años';$('r-a').textContent='× '+fmt(a(tNow)/aDE(13.8),2);$('r-s').textContent=deOn&&tNow>tAcc?'acelera':'frena';$('r-s').style.color=deOn&&tNow>tAcc?'#ff6b9a':'#eef0fb';breadDraw();acurveDraw()}
+$('t-slider').oninput=e=>{tNow=+e.target.value;playing=false;$('t-play').textContent='Reproducir';deUpdate()};
+function setDE(v){deOn=v;$('de-on').setAttribute('aria-pressed',v);$('de-off').setAttribute('aria-pressed',!v);deUpdate()}
+$('de-on').onclick=()=>setDE(true);$('de-off').onclick=()=>setDE(false);
+$('t-play').onclick=()=>{if(RM){tNow=20;deUpdate();return}playing=!playing;if(playing&&tNow>=19.9)tNow=0.3;$('t-play').textContent=playing?'Pausa':'Reproducir'};
+const roA=new ResizeObserver(acurveDraw);roA.observe($('acurve'));
+
+/* colisionador */
+const cc=$('coll');let C=fit(cc);io.observe(cc);
+let pair='e',ph=-1;
+const pairs={e:{a:['e⁻','#4fd8e0'],b:['e⁺','#b5f25c'],msg:'<b>Electrón + positrón:</b> se aniquilan y salen dos rayos gamma en direcciones opuestas, cada uno con 511 keV de energía. Es justo lo que detecta un escáner PET.',rays:2},p:{a:['p','#ffcf5a'],b:['p̄','#b5f25c'],msg:'<b>Protón + antiprotón:</b> la aniquilación es más desordenada: aparecen varias partículas nuevas (piones) que al final terminan, sobre todo, en rayos gamma y neutrinos.',rays:6}};
+function collStatus(){$('coll-status').innerHTML=ph<0?'Elige una pareja y pulsa <b>¡Chocar!</b> para ver qué pasa cuando materia y antimateria se encuentran.':pairs[pair].msg}
+function collDraw(){const {x,W,H}=C,cy=H/2,P=pairs[pair];x.fillStyle='#070915';x.fillRect(0,0,W,H);
+const p=ph<0?0:ph,r=22,meet=Math.min(1,p/0.45),xa=24+r+(W/2-r-24-r)*meet,xb=W-24-r-(W/2-r-24-r)*meet;
+x.strokeStyle='#2b3159';x.beginPath();x.moveTo(0,cy);x.lineTo(W,cy);x.stroke();
+if(p<0.45){[[xa,P.a],[xb,P.b]].forEach(([px,[l,col]])=>{x.fillStyle=col;x.beginPath();x.arc(px,cy,r,0,7);x.fill();x.fillStyle='#0a0d1c';x.font='700 17px "Atkinson Hyperlegible",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(l,px,cy+1)});x.textBaseline='alphabetic';x.fillStyle='#aeb3d1';x.font='14px "Atkinson Hyperlegible",sans-serif';x.textAlign='left';x.fillText('materia',16,cy+r+28);x.textAlign='right';x.fillText('antimateria',W-16,cy+r+28)}
+else{const q=(p-0.45)/0.55,fl=Math.max(0,1-q*2.2);if(fl>0){const g=x.createRadialGradient(W/2,cy,0,W/2,cy,90);g.addColorStop(0,'rgba(255,255,255,'+fl+')');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(W/2,cy,90,0,7);x.fill()}
+const L=q*Math.hypot(W,H)*0.5;for(let i=0;i<P.rays;i++){const ang=(P.rays===2?0.6:0.35)+i*(6.283/P.rays);x.strokeStyle='#ffcf5a';x.lineWidth=3;x.beginPath();let px=W/2,py=cy;x.moveTo(px,py);for(let s=0;s<=24;s++){const d=s/24*L;px=W/2+Math.cos(ang)*d-Math.sin(ang)*Math.sin(d/6)*5;py=cy+Math.sin(ang)*d+Math.cos(ang)*Math.sin(d/6)*5;x.lineTo(px,py)}x.stroke()}x.lineWidth=1;
+x.fillStyle='#ffcf5a';x.font='700 15px "Atkinson Hyperlegible",sans-serif';x.textAlign='center';x.fillText('¡energía! E = mc²',W/2,28)}}
+function setPair(v){pair=v;ph=-1;$('p-e').setAttribute('aria-pressed',v==='e');$('p-p').setAttribute('aria-pressed',v==='p');collStatus();collDraw()}
+$('p-e').onclick=()=>setPair('e');$('p-p').onclick=()=>setPair('p');
+$('smash').onclick=()=>{ph=RM?0.8:0;collStatus();collDraw()};collStatus();
+
+/* calculadora */
+function massLabel(k){const u=[['ng',-9],['µg',-6],['mg',-3],['g',0]];for(let i=u.length-1;i>=0;i--)if(k>=u[i][1])return fmt(Math.pow(10,k-u[i][1]))+' '+u[i][0];return ''}
+function dur(h){if(h<1)return fmt(h*60)+' minutos';if(h<48)return fmt(h,h<10?1:0)+' horas';if(h<24*730)return fmt(h/24)+' días';return fmt(h/8760)+' años'}
+function calc(){const k=+$('am-mass').value,kg=Math.pow(10,k)/1000,J=2*kg*9e16,kWh=J/3.6e6,hog=kWh/150;$('m-lab').textContent=massLabel(k);$('m-e').textContent=(kWh<1?fmt(kWh*1000)+' Wh':fmt(kWh)+' kWh');$('m-eq').innerHTML='Al aniquilarse con la misma cantidad de materia. Equivale a un bombillo LED de 10 W encendido <b>'+dur(kWh*100)+'</b>'+(hog>=1?', o a la luz de <b>'+fmt(hog)+' hogares</b> durante un mes (a 150 kWh por hogar).':'.')}
+$('am-mass').oninput=calc;calc();
+
+/* bucle de animación */
+let last=performance.now();
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+if(!RM&&vis.get(gc)){galStep(dt);galDraw()}
+if(!RM&&ph>=0&&ph<1){ph=Math.min(1,ph+dt*0.55);collDraw()}
+if(playing){tNow=Math.min(20,tNow+dt*2.2);if(tNow>=20){playing=false;$('t-play').textContent='Reproducir'}deUpdate()}
+requestAnimationFrame(loop)}
+const roF=new ResizeObserver(()=>{G=fit(gc);B=fit(bc);C=fit(cc);galDraw();breadDraw();collDraw()});[gc,bc,cc].forEach(c=>roF.observe(c));
+galDraw();deUpdate();collDraw();requestAnimationFrame(loop);
+
+/* juego */
+const Q=[['La materia oscura es materia normal que está a oscuras, como un planeta sin luz.',false,'Un planeta sin luz propia igual refleja y bloquea luz. La materia oscura no interactúa con la luz en absoluto: solo la notamos por su gravedad.'],['La mayor parte del universo no está hecha de átomos.',true,'Los átomos son solo cerca del 5 %. El resto es materia oscura (27 %) y energía oscura (68 %).'],['La antimateria solo existe en las películas de ciencia ficción.',false,'Se fabrica todos los días en el CERN y se usa en hospitales, en los escáneres PET.'],['Un banano emite antimateria de vez en cuando.',true,'Su potasio-40 suelta, muy de vez en cuando, un positrón. Es inofensivo.'],['La energía oscura es la energía que sale de la materia oscura.',false,'No tienen relación. "Oscura" solo significa que no sabemos qué son.'],['La antimateria cae hacia arriba.',false,'En 2023 el experimento ALPHA del CERN comprobó que el antihidrógeno cae hacia abajo, como la materia.'],['Los científicos ya saben de qué está hecha la materia oscura.',false,'Todavía es un misterio. Hay varios candidatos, pero ninguno se ha detectado de forma directa.'],['El universo no solo se expande: lo hace cada vez más rápido.',true,'Desde hace unos 6.000 millones de años la expansión se acelera. A eso lo llamamos energía oscura.']];
+let qi=0,score=0,done=false;
+function qShow(){if(qi>=Q.length){$('q-num').textContent='¡Terminaste!';$('q-text').textContent=score===8?'Puntaje perfecto: eres experto en lo invisible.':score>=5?'¡Muy bien! Ya entiendes lo esencial.':'Buen intento. Repasa las secciones y vuelve a jugar.';$('q-fb').textContent='Acertaste '+score+' de '+Q.length+'.';$('q-v').hidden=$('q-f').hidden=true;$('q-next').hidden=false;$('q-next').textContent='Jugar otra vez';$('q-bar').style.width='100%';return}
+done=false;$('q-v').hidden=$('q-f').hidden=false;$('q-v').className=$('q-f').className='btn';$('q-num').textContent='Pregunta '+(qi+1)+' de '+Q.length;$('q-score').textContent='Aciertos: '+score;$('q-bar').style.width=(qi/Q.length*100)+'%';$('q-text').textContent=Q[qi][0];$('q-fb').textContent='';$('q-next').hidden=true}
+function qAns(v){if(done)return;done=true;const ok=v===Q[qi][1];if(ok)score++;(v?$('q-v'):$('q-f')).classList.add(ok?'ok':'no');$('q-fb').innerHTML='<b>'+(ok?'¡Correcto!':'No exactamente.')+'</b> Es '+(Q[qi][1]?'verdad':'un mito')+'. '+Q[qi][2];$('q-score').textContent='Aciertos: '+score;$('q-next').hidden=false;$('q-next').textContent=qi===Q.length-1?'Ver resultado':'Siguiente'}
+$('q-v').onclick=()=>qAns(true);$('q-f').onclick=()=>qAns(false);
+$('q-next').onclick=()=>{if(qi>=Q.length){qi=0;score=0}else qi++;qShow()};qShow();
+}
+</script>
+</body>
+</html>
